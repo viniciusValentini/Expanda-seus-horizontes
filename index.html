@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algoritmos e Python Básico — com execução no navegador</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f5f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --success: #15803d;
+    --sidebar: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+  }
+
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    max-width: 1080px;
+    margin: 0 40px 0 320px;
+    padding: 42px 32px 72px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--page);
+    font-size: 15px;
+  }
+
+  nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 276px;
+    padding: 30px 18px;
+    overflow-y: auto;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    box-shadow: 8px 0 30px rgba(15, 23, 42, 0.035);
+    z-index: 20;
+  }
+
+  nav::before {
+    content: "PYTHON";
+    white-space: pre;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-left: 44px;
+    margin: 2px 12px 28px;
+    padding-left: 0;
+    min-height: 48px;
+    color: #172033;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 0.045em;
+    line-height: 1.2;
+    background:
+      linear-gradient(135deg, #2563eb, #60a5fa);
+    background-size: 38px 38px;
+    background-repeat: no-repeat;
+    background-position: left center;
+    border-radius: 7px;
+  }
+
+  nav a {
+    display: block;
+    margin: 4px 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 550;
+    text-decoration: none;
+    white-space: normal;
+    transition: color 150ms ease, background 150ms ease, transform 150ms ease;
+  }
+
+  nav a:hover,
+  nav a:focus-visible {
+    color: var(--accent-dark);
+    background: #eff6ff;
+    outline: none;
+    transform: translateX(2px);
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    color: #111827;
+    font-size: clamp(28px, 4vw, 38px);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+  }
+
+  body > p:first-of-type {
+    max-width: 780px;
+    margin: 0 0 22px;
+    color: #526078;
+    font-size: 16px;
+  }
+
+  h2 {
+    margin: 54px 0 16px;
+    padding: 0 0 12px;
+    color: #172033;
+    font-size: 25px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    border-bottom: 1px solid #dbe3ef;
+    scroll-margin-top: 24px;
+  }
+
+  h2::after {
+    content: "";
+    display: block;
+    width: 46px;
+    height: 3px;
+    margin-top: 12px;
+    margin-bottom: -15px;
+    border-radius: 4px;
+    background: var(--accent);
+  }
+
+  h3 {
+    margin: 32px 0 8px;
+    color: #26364f;
+    font-size: 19px;
+    letter-spacing: -0.015em;
+  }
+
+  p { margin: 12px 0; }
+  b, strong { color: #172033; }
+
+  code {
+    padding: 2px 6px;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    color: #1d4ed8;
+    background: #eef2ff;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 0.9em;
+  }
+
+  ol, ul {
+    padding-left: 25px;
+    color: #475569;
+  }
+
+  li { padding: 2px 0; }
+
+  #status {
+    position: sticky;
+    top: 14px;
+    padding: 11px 15px;
+    margin: 20px 0 24px;
+    color: #854d0e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    font-size: 13px;
+    z-index: 10;
+  }
+
+  #status.ok {
+    color: #166534;
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+
+  .ex {
+    margin: 18px 0 26px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.045);
+  }
+
+  .ex textarea {
+    display: block;
+    width: 100%;
+    min-height: 120px;
+    padding: 16px;
+    color: #e2e8f0;
+    background: #172033;
+    border: 1px solid #26364f;
+    border-radius: 9px;
+    outline: none;
+    resize: vertical;
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    tab-size: 4;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .ex textarea:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  }
+
+  .ex button {
+    margin: 12px 7px 2px 0;
+    padding: 9px 14px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    color: #334155;
+    background: #f8fafc;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+  }
+
+  .ex button:first-of-type {
+    color: #ffffff;
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .ex button:first-of-type:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+    transform: translateY(-1px);
+  }
+
+  .ex button:nth-of-type(2):hover {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+
+  .ex button:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.25);
+    outline-offset: 2px;
+  }
+
+  .ex pre.out {
+    min-height: 38px;
+    margin: 12px 0 0;
+    padding: 13px 15px;
+    color: #d1fae5;
+    background: #0f172a;
+    border: 1px solid #26364f;
+    border-radius: 8px;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    font: 13px/1.6 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  .ex pre.out:empty::before {
+    content: "A saída do programa aparecerá aqui...";
+    color: #64748b;
+  }
+
+  .ex pre.out.err {
+    color: #fecaca;
+    border-color: #7f1d1d;
+    background: #2a1720;
+  }
+
+  .hint {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .task {
+    margin: 18px 0 12px;
+    padding: 13px 16px;
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-left: 4px solid #3b82f6;
+    border-radius: 8px;
+  }
+
+  body > p.hint:last-of-type {
+    margin-top: 42px;
+    padding-top: 18px;
+    color: #64748b;
+    border-top: 1px solid var(--border);
+  }
+
+
+  /* ===== Blocos de teoria ===== */
+  .teoria-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .teoria-bar button {
+    padding: 8px 13px;
+    border: 1px solid #ddd6fe;
+    border-radius: 8px;
+    color: #5b21b6;
+    background: #f5f3ff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease;
+  }
+
+  .teoria-bar button:hover { background: #ede9fe; transform: translateY(-1px); }
+  .teoria-bar button:focus-visible { outline: 3px solid rgba(124, 58, 237, 0.25); outline-offset: 2px; }
+
+  details.teoria {
+    margin: 18px 0 8px;
+    background: var(--surface);
+    border: 1px solid #ddd6fe;
+    border-left: 4px solid #7c3aed;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+  }
+
+  details.teoria > summary {
+    padding: 13px 18px;
+    color: #5b21b6;
+    font-weight: 750;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    list-style: none;
+    border-radius: 12px;
+    user-select: none;
+  }
+
+  details.teoria > summary::-webkit-details-marker { display: none; }
+  details.teoria > summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: 9px;
+    transition: transform 150ms ease;
+  }
+  details.teoria[open] > summary::before { transform: rotate(90deg); }
+  details.teoria > summary:hover { background: #faf8ff; }
+  details.teoria > summary:focus-visible { outline: 3px solid rgba(124, 58, 237, 0.25); outline-offset: -3px; }
+
+  .teoria-body { padding: 2px 22px 18px; }
+  .teoria-body > :first-child { margin-top: 4px; }
+  .teoria-body h4 {
+    margin: 20px 0 4px;
+    color: #4c1d95;
+    font-size: 15px;
+  }
+  .teoria-body ul, .teoria-body ol { margin: 8px 0; }
+
+  .teoria-body .md {
+    margin: 16px 0 6px;
+    padding: 12px 15px;
+    color: #4c1d95;
+    background: #f5f3ff;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .teoria-body .ex { margin: 14px 0 6px; box-shadow: none; background: var(--surface-soft); }
+
+  .tabela-wrap { overflow-x: auto; margin: 14px 0; }
+  table.tab {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: var(--surface);
+  }
+  table.tab th, table.tab td {
+    padding: 9px 12px;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+  table.tab th { background: #f5f3ff; color: #4c1d95; font-weight: 700; }
+  table.tab td code { white-space: nowrap; }
+
+  pre.code {
+    margin: 12px 0;
+    padding: 14px 16px;
+    color: #e2e8f0;
+    background: #172033;
+    border-radius: 9px;
+    overflow-x: auto;
+    font: 13px/1.65 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  .fluxo {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .fluxo .caixa {
+    min-width: 92px;
+    padding: 10px 12px;
+    text-align: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .fluxo .caixa b { display: block; font-size: 22px; color: #172033; }
+  .fluxo .caixa span { font-size: 12px; color: var(--muted); }
+  .fluxo .op { align-self: center; font-size: 22px; color: #7c3aed; font-weight: 700; }
+
+  @media (max-width: 680px) {
+    .teoria-body { padding: 2px 14px 16px; }
+  }
+
+  @media (max-width: 900px) {
+    body {
+      margin-left: 276px;
+      margin-right: 0;
+      padding: 34px 24px 56px;
+    }
+
+    nav { width: 252px; }
+  }
+
+  @media (max-width: 680px) {
+    body {
+      margin: 0;
+      padding: 22px 16px 42px;
+    }
+
+    nav {
+      position: relative;
+      inset: auto;
+      width: auto;
+      max-height: none;
+      padding: 15px;
+      margin: -22px -16px 28px;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 5px 18px rgba(15, 23, 42, 0.04);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 7px;
+    }
+
+    nav::before {
+      grid-column: 1 / -1;
+      margin: 4px 8px 12px;
+    }
+
+    nav a {
+      margin: 0;
+      padding: 8px 9px;
+      font-size: 12px;
+    }
+
+    h1 { font-size: 29px; }
+    h2 { margin-top: 42px; font-size: 22px; }
+    .ex { padding: 10px; }
+    .ex textarea { padding: 12px; font-size: 12px; }
+    .ex button { margin-top: 9px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Algoritmos e Programação em Python (básico)</h1>
+<p>Conteúdo para iniciantes. Em cada tópico há a <b>teoria</b> do material didático, uma explicação prática e, logo abaixo, um <b>editor onde você pode alterar o código e executá-lo</b> aqui mesmo (atalho: <code>Ctrl+Enter</code>). O Python roda no seu navegador, sem instalar nada.</p>
+<div class="teoria-bar">
+  <button type="button" id="toggleTeoria">Recolher toda a teoria</button>
+  <span>Cada tópico tem um bloco de <b style="color:#5b21b6">📘 Teoria</b> (do material didático) seguido de exemplos para executar.</span>
+</div>
+<div id="status">Carregando o Python no navegador… (só na primeira vez, pode levar alguns segundos)</div>
+
+<nav>
+  <a href="#s1">1. Algoritmos</a>
+  <a href="#s2">2. Variáveis</a>
+  <a href="#s3">3. Entrada e saída</a>
+  <a href="#s4">4. Operadores</a>
+  <a href="#s5">5. Condicionais</a>
+  <a href="#s6">6. Laços</a>
+  <a href="#s7">7. Listas</a>
+  <a href="#s8">8. Funções</a>
+  <a href="#s9">9. Dicionários</a>
+  <a href="#s10">10. Algoritmos clássicos</a>
+</nav>
+
+<h2 id="s1">1. O que é um algoritmo?</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>Os <b>algoritmos</b> são sequências finitas e organizadas de instruções utilizadas para solucionar problemas ou executar determinadas tarefas. Na programação, eles são a base para o desenvolvimento de sistemas computacionais, pois permitem transformar um problema em uma sequência lógica de etapas que podem ser executadas por um computador.</p>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> A construção de algoritmos está diretamente relacionada à Matemática Discreta, área que estuda estruturas e conceitos matemáticos não contínuos, como <b>conjuntos, relações, lógica, funções, sequências e operações</b>. Esses conceitos são fundamentais para compreender como os computadores processam informações e tomam decisões. Ela contribui para o desenvolvimento do raciocínio lógico e da capacidade de resolver problemas por meio de operações matemáticas e estruturas condicionais.</div>
+</div>
+</details>
+<p>Um <b>algoritmo</b> é uma sequência finita e ordenada de passos para resolver um problema. Uma receita de bolo é um algoritmo; encontrar o maior número de uma lista também. Um bom algoritmo é <b>claro</b>, <b>finito</b> (termina) e <b>correto</b>.</p>
+<p>Exemplo em linguagem natural: "descobrir o maior de três números":</p>
+<ol>
+  <li>Suponha que o primeiro número é o maior.</li>
+  <li>Compare com o segundo; se o segundo for maior, ele passa a ser o maior.</li>
+  <li>Faça o mesmo com o terceiro.</li>
+  <li>Mostre o maior.</li>
+</ol>
+<p>Agora o mesmo algoritmo em Python. Troque os valores de <code>a</code>, <code>b</code> e <code>c</code> e rode de novo:</p>
+<div class="ex"><textarea>a = 7
+b = 12
+c = 5
+
+maior = a
+if b > maior:
+    maior = b
+if c > maior:
+    maior = c
+
+print("O maior é", maior)</textarea></div>
+
+<h2 id="s2">2. Variáveis e tipos de dados</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>As <b>variáveis</b> são espaços reservados na memória do computador destinados ao armazenamento de dados que podem ser utilizados e modificados durante a execução de um algoritmo. Cada variável possui um <b>nome</b> e um <b>tipo de dado</b>, que determina quais valores podem ser armazenados.</p>
+<div class="tabela-wrap"><table class="tab">
+<tr><th>Tipo (algoritmos)</th><th>Descrição</th><th>Exemplos</th><th>Em Python</th></tr>
+<tr><td>Inteiro</td><td>números inteiros</td><td>-5, 0, 10</td><td><code>int</code></td></tr>
+<tr><td>Real</td><td>números decimais</td><td>3,14 e 7,5</td><td><code>float</code></td></tr>
+<tr><td>Caractere</td><td>letras, símbolos ou textos</td><td>"A", "olá"</td><td><code>str</code></td></tr>
+<tr><td>Lógico (booleano)</td><td>verdadeiro ou falso</td><td>verdadeiro, falso</td><td><code>bool</code></td></tr>
+</table></div>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> As variáveis estão relacionadas ao conceito de <b>conjuntos e domínios</b>, pois cada tipo de variável possui um conjunto de valores possíveis.</div>
+</div>
+</details>
+<p>Uma <b>variável</b> é um nome que guarda um valor na memória. Em Python não é preciso declarar o tipo; ele é descoberto pelo valor. Tipos básicos:</p>
+<ul>
+  <li><code>int</code>: inteiros (<code>10</code>, <code>-3</code>)</li>
+  <li><code>float</code>: números decimais (<code>3.14</code>)</li>
+  <li><code>str</code>: texto (<code>"olá"</code>)</li>
+  <li><code>bool</code>: <code>True</code> ou <code>False</code></li>
+</ul>
+<p>A função <code>type()</code> mostra o tipo de um valor. Teste outros valores:</p>
+<div class="ex"><textarea>idade = 20
+altura = 1.75
+nome = "Ana"
+estuda = True
+
+print(nome, "tem", idade, "anos")
+print(type(idade), type(altura), type(nome), type(estuda))
+
+# Variáveis podem ser reatribuídas
+idade = idade + 1
+print("Ano que vem:", idade)</textarea></div>
+
+<h2 id="s3">3. Entrada e saída</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>As operações de entrada e saída permitem a <b>comunicação entre o usuário e o computador</b>. A <b>entrada</b> de dados consiste no recebimento de informações fornecidas pelo usuário, enquanto a <b>saída</b> corresponde à apresentação dos resultados produzidos pelo algoritmo.</p>
+<p>Por exemplo, um algoritmo pode solicitar dois números ao usuário, realizar uma operação de adição e apresentar o resultado na tela:</p>
+<div class="fluxo" role="img" aria-label="2 mais 3 igual a 5: entrada 1, operando, entrada 2, saída">
+  <div class="caixa"><b>2</b><span>entrada 1</span></div>
+  <div class="op">+</div>
+  <div class="caixa"><b>3</b><span>entrada 2</span></div>
+  <div class="op">=</div>
+  <div class="caixa"><b>5</b><span>saída</span></div>
+</div>
+<p style="text-align:center;margin-top:-6px;font-size:13px;color:var(--muted)">(+) é o <b>operando</b>, ou seja, a operação aplicada às entradas.</p>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> Essas operações podem ser representadas matematicamente por <b>funções</b> que recebem determinados valores como entrada e produzem resultados como saída.</div>
+</div>
+</details>
+<p><code>print()</code> mostra informações na tela. <code>input()</code> lê o que o usuário digita (sempre como <b>texto</b>), então é comum converter com <code>int()</code> ou <code>float()</code>. Aqui no site, o <code>input()</code> abre uma caixinha para você digitar.</p>
+<div class="ex"><textarea>nome = input("Qual é o seu nome? ")
+n = int(input("Digite um número: "))
+
+print("Olá,", nome)
+print("O dobro de", n, "é", n * 2)</textarea></div>
+<div class="task"><b>Desafio:</b> peça dois números e mostre a soma deles.</div>
+<div class="ex"><textarea># Escreva sua solução aqui
+</textarea></div>
+
+<h2 id="s4">4. Operadores</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>Os <b>operadores</b> são símbolos utilizados para realizar cálculos e comparações dentro de um algoritmo. Eles são essenciais para o processamento de informações e para a construção de expressões matemáticas.</p>
+<h4>Principais operadores matemáticos</h4>
+<div class="tabela-wrap"><table class="tab">
+<tr><th>Operador</th><th>Descrição</th><th>Exemplo</th><th>Resultado</th></tr>
+<tr><td><code>+</code></td><td>Adição</td><td><code>2 + 3</code></td><td><code>5</code></td></tr>
+<tr><td><code>-</code></td><td>Subtração</td><td><code>7 - 5</code></td><td><code>2</code></td></tr>
+<tr><td><code>*</code></td><td>Multiplicação</td><td><code>4 * 3</code></td><td><code>12</code></td></tr>
+<tr><td><code>/</code></td><td>Divisão</td><td><code>10 / 2</code></td><td><code>5.0</code></td></tr>
+<tr><td><code>//</code></td><td>Divisão inteira</td><td><code>10 // 3</code></td><td><code>3</code></td></tr>
+<tr><td><code>%</code></td><td>Módulo (resto da divisão)</td><td><code>10 % 3</code></td><td><code>1</code></td></tr>
+<tr><td><code>**</code></td><td>Exponenciação</td><td><code>2 ** 3</code></td><td><code>8</code></td></tr>
+</table></div>
+<h4>Conceitos da Matemática Discreta usados na programação</h4>
+<p><b>Lógica proposicional:</b> trabalha com proposições que podem assumir os valores verdadeiro ou falso. Os principais operadores lógicos são:</p>
+<ul>
+  <li><b>E (AND)</b>: retorna verdadeiro quando <i>todas</i> as condições são verdadeiras. Em Python: <code>and</code>.</li>
+  <li><b>OU (OR)</b>: retorna verdadeiro quando <i>pelo menos uma</i> condição é verdadeira. Em Python: <code>or</code>.</li>
+  <li><b>NÃO (NOT)</b>: inverte o valor lógico de uma proposição. Em Python: <code>not</code>.</li>
+</ul>
+<p><b>Teoria dos conjuntos:</b> estuda agrupamentos de elementos e suas operações. Na programação, aparece em operações como:</p>
+<ul>
+  <li><b>União</b>: reúne os elementos de dois conjuntos.</li>
+  <li><b>Interseção</b>: identifica os elementos comuns entre conjuntos.</li>
+  <li><b>Diferença</b>: identifica os elementos que pertencem a um conjunto, mas não ao outro.</li>
+</ul>
+<p><b>Relações e comparações:</b> permitem verificar condições entre valores, utilizando operadores como maior que (<code>&gt;</code>), menor que (<code>&lt;</code>), igual a (<code>==</code>) e diferente de (<code>!=</code>).</p>
+<p><b>Aritmética modular:</b> trabalha com o resto da divisão inteira, sendo muito utilizada em algoritmos para verificar paridade, ciclos e padrões numéricos.</p>
+<div class="md">Essas operações são fundamentais para o desenvolvimento de algoritmos eficientes e para a resolução de problemas computacionais.</div>
+</div>
+</details>
+<p><b>Aritméticos:</b> <code>+ - * /</code>, <code>//</code> (divisão inteira), <code>%</code> (resto), <code>**</code> (potência).<br>
+<b>Comparação:</b> <code>== != &gt; &lt; &gt;= &lt;=</code> (resultam em <code>True</code>/<code>False</code>).<br>
+<b>Lógicos:</b> <code>and</code>, <code>or</code>, <code>not</code>.</p>
+<div class="ex"><textarea>a = 17
+b = 5
+
+print("soma:", a + b)
+print("divisão:", a / b)
+print("divisão inteira:", a // b)
+print("resto:", a % b)
+print("potência:", a ** 2)
+
+print("a é maior que b?", a > b)
+print("par?", a % 2 == 0)
+print("entre 10 e 20?", a > 10 and a < 20)</textarea></div>
+
+<h2 id="s5">5. Condicionais (if / elif / else)</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>As <b>estruturas condicionais</b> permitem que um algoritmo tome decisões de acordo com determinadas condições. As principais são:</p>
+<ul>
+  <li><code>if &lt;condição&gt;</code>: executa um bloco de instruções quando uma condição é verdadeira.</li>
+  <li><code>if &lt;condição&gt; / else</code>: permite escolher entre dois caminhos diferentes; um deles sempre será executado, caso a condição não se satisfaça.</li>
+  <li><code>if &lt;condição&gt; / elif &lt;condição&gt; / else</code>: possibilita verificar várias condições encadeadas.</li>
+</ul>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> Essas estruturas estão diretamente relacionadas à <b>lógica proposicional</b>, pois utilizam expressões lógicas para determinar qual caminho o algoritmo deverá seguir. Um exemplo clássico é verificar se um número é par ou ímpar por meio da operação de <b>resto da divisão por dois</b> (<code>n % 2</code>).</div>
+</div>
+</details>
+<p>Permitem que o programa tome <b>decisões</b>. Em Python, o bloco é definido pela <b>indentação</b> (4 espaços) depois dos dois pontos <code>:</code>.</p>
+<div class="ex"><textarea>nota = 6.5
+
+if nota >= 7:
+    print("Aprovado")
+elif nota >= 5:
+    print("Em recuperação")
+else:
+    print("Reprovado")</textarea></div>
+<div class="task"><b>Desafio:</b> mude a nota para testar os três caminhos. Depois, faça um programa que leia um número e diga se ele é par ou ímpar.</div>
+<div class="ex"><textarea># Escreva sua solução aqui
+</textarea></div>
+
+<h2 id="s6">6. Laços de repetição</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>As <b>estruturas de repetição</b> permitem executar um conjunto de instruções diversas vezes, evitando a necessidade de escrever o mesmo código repetidamente. As principais são:</p>
+<ul>
+  <li><b>For</b>: utilizado quando existe uma quantidade determinada de repetições.</li>
+  <li><b>While</b>: executa instruções enquanto uma condição permanecer verdadeira.</li>
+  <li><b>Do While</b>: executa o bloco pelo menos uma vez e depois verifica a condição. <i>(Nota: o Python não tem <code>do while</code> nativo; ele é simulado com <code>while True</code> e um <code>break</code>.)</i></li>
+</ul>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> Os laços estão relacionados aos conceitos de <b>sequências, recorrências e indução matemática</b>. Esses conceitos ajudam a compreender como determinados valores são gerados e como os algoritmos evoluem a cada repetição.</div>
+<p><b>Exemplo:</b> perceba que a saída imprime o valor de <code>count</code>, assemelhando-se a uma contagem regressiva.</p>
+<div class="ex"><textarea>count = 5
+while count > 0:
+    print(f"Contagem regressiva: {count}")
+    count -= 1  # Decrementa em 1 cada vez — muito importante!
+print("Lançar!")</textarea></div>
+</div>
+</details>
+<p><code>for</code> repete um número conhecido de vezes (ou percorre uma sequência). <code>range(n)</code> gera <code>0, 1, ..., n-1</code>. <code>while</code> repete enquanto uma condição for verdadeira.</p>
+<div class="ex"><textarea># for: tabuada
+n = 7
+for i in range(1, 11):
+    print(n, "x", i, "=", n * i)</textarea></div>
+<div class="ex"><textarea># while: contagem regressiva
+contador = 5
+while contador > 0:
+    print(contador)
+    contador = contador - 1
+print("Fogo!")</textarea></div>
+<p class="hint">Cuidado: se a condição do <code>while</code> nunca ficar falsa, o programa nunca termina (laço infinito) e a página pode travar. Se acontecer, recarregue a página.</p>
+<div class="task"><b>Desafio:</b> some todos os números de 1 a 100 usando um laço.</div>
+<div class="ex"><textarea># Escreva sua solução aqui
+</textarea></div>
+
+<h2 id="s7">7. Listas</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>As <b>listas</b> são estruturas de dados utilizadas para armazenar vários elementos em uma única variável. Elas permitem organizar, acessar, modificar, inserir e remover informações.</p>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> As listas estão relacionadas ao conceito de <b>sequências e conjuntos ordenados</b>. Diferentemente dos conjuntos tradicionais, as listas permitem <b>elementos repetidos</b> e mantêm uma <b>ordem específica</b>.</div>
+<h4>Principais operações</h4>
+<ul>
+  <li>Inserção de elementos</li>
+  <li>Remoção de elementos</li>
+  <li>Busca de valores</li>
+  <li>Ordenação de elementos</li>
+  <li>Percorrimento de todos os elementos</li>
+</ul>
+<p>Essas operações são importantes para algoritmos de pesquisa, classificação e organização de dados.</p>
+<p><b>Exemplo:</b> a lista abaixo tem <b>comprimento 5</b> e repete o valor 2.</p>
+<div class="ex"><textarea>numeros = [1, 2, 2, 5, 7]
+print(numeros)
+print("comprimento:", len(numeros))</textarea></div>
+</div>
+</details>
+<p>Uma <b>lista</b> guarda vários valores em ordem. Os índices começam em <b>0</b>. Operações comuns: <code>append</code>, <code>len</code>, <code>sum</code>, <code>max</code>, <code>min</code>, <code>sorted</code>, fatiamento <code>lista[1:3]</code>.</p>
+<div class="ex"><textarea>notas = [8.0, 5.5, 9.0, 7.0]
+
+print("primeira:", notas[0])
+print("última:", notas[-1])
+
+notas.append(6.5)
+print("quantidade:", len(notas))
+print("média:", sum(notas) / len(notas))
+print("maior:", max(notas), "menor:", min(notas))
+print("ordenada:", sorted(notas))
+
+for nota in notas:
+    print("nota:", nota)</textarea></div>
+
+<h2 id="s8">8. Funções</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<h4>O que é uma função no Python?</h4>
+<p>Uma <b>função</b> é um bloco de código independente que pode ser executado várias vezes em um programa. Ela pode receber entradas (<b>parâmetros</b>), processar dados e retornar uma saída. A principal característica de uma função é <b>encapsular</b> um conjunto de instruções, facilitando a reutilização e a manutenção do código. Ao usar funções, o código se torna mais simples e fácil de entender, pois cada função tem um objetivo específico.</p>
+<h4>Estrutura básica</h4>
+<p>A estrutura começa com a palavra-chave <code>def</code>, seguida pelo nome da função e, opcionalmente, pelos parâmetros. Você pode criar funções que executam ações sem retorno ou que realizam cálculos e retornam algum resultado.</p>
+<ul>
+  <li><code>def</code>: palavra-chave que indica a definição de uma função.</li>
+  <li><code>nome_da_funcao</code>: nome descritivo que indica o que a função faz.</li>
+  <li><code>parametros</code>: valores que a função recebe para processar (opcional).</li>
+  <li><code>return</code>: palavra-chave que indica o valor que a função devolve após sua execução (opcional).</li>
+</ul>
+<pre class="code">def nome_da_funcao(parametros):
+    instrução 1
+    instrução 2
+    ...
+    return valor  # opcional</pre>
+<div class="md">Uma função pode usar condicionais, laços e outras estruturas que já vimos. Basta que fique bem definido se o valor será recebido como <b>parâmetro</b> ou criado dentro do <b>escopo</b> da própria função.</div>
+</div>
+</details>
+<p>Uma <b>função</b> é um bloco de código reutilizável com um nome. Ela recebe <b>parâmetros</b> e pode devolver um valor com <code>return</code>. Funções evitam repetição e deixam o programa organizado.</p>
+<div class="ex"><textarea>def media(lista):
+    return sum(lista) / len(lista)
+
+def eh_primo(n):
+    if n < 2:
+        return False
+    for i in range(2, n):
+        if n % i == 0:
+            return False
+    return True
+
+print(media([7, 8, 9]))
+for x in range(1, 20):
+    if eh_primo(x):
+        print(x, "é primo")</textarea></div>
+
+<h2 id="s9">9. Dicionários</h2>
+<details class="teoria" open>
+<summary>📘 Teoria</summary>
+<div class="teoria-body">
+<p>Os <b>dicionários</b> são estruturas de dados que armazenam informações organizadas em pares de <b>chave e valor</b>. Cada chave identifica um determinado valor, permitindo localizar informações de maneira prática. Por exemplo, um dicionário pode armazenar o nome de um aluno como chave e sua respectiva nota como valor.</p>
+<pre class="code">MeuDicionario = {"chave": valor}</pre>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> Os dicionários podem ser associados ao conceito de <b>relações e funções</b>, pois estabelecem correspondências entre elementos de dois conjuntos.</div>
+<p>Essa estrutura é bastante utilizada em sistemas de cadastro, bancos de dados e aplicações que precisam organizar informações por identificadores.</p>
+<div class="ex"><textarea>notas = {"Ana": 9.0, "Bruno": 7.5, "Carla": 8.0}
+print(notas["Ana"])
+notas["Diego"] = 6.0
+print(notas)</textarea></div>
+</div>
+</details>
+<p>Um <b>dicionário</b> associa <b>chaves</b> a <b>valores</b>: <code>{"chave": valor}</code>. É ótimo para representar registros e contar ocorrências.</p>
+<div class="ex"><textarea>aluno = {"nome": "Ana", "curso": "Ciência da Computação", "fase": 3}
+print(aluno["nome"])
+aluno["fase"] = 4
+aluno["email"] = "ana@exemplo.com"
+
+for chave, valor in aluno.items():
+    print(chave, "->", valor)
+
+# Contando letras de uma palavra
+contagem = {}
+for letra in "banana":
+    contagem[letra] = contagem.get(letra, 0) + 1
+print(contagem)</textarea></div>
+
+<h2 id="s10">10. Algoritmos clássicos</h2>
+<details class="teoria" open>
+<summary>📘 Teoria — algoritmos clássicos</summary>
+<div class="teoria-body">
+<p>Os <b>algoritmos clássicos</b> são métodos conhecidos e amplamente utilizados na computação para solucionar problemas recorrentes. Eles envolvem diferentes operações matemáticas e estruturas lógicas.</p>
+<div class="tabela-wrap"><table class="tab">
+<tr><th>Algoritmo</th><th>Como funciona</th></tr>
+<tr><td>Busca linear</td><td>Percorre uma lista de elementos até encontrar o valor desejado.</td></tr>
+<tr><td>Busca binária</td><td>Realiza buscas em listas ordenadas, dividindo o espaço de pesquisa pela metade a cada etapa.</td></tr>
+<tr><td>Ordenação por bolha (Bubble Sort)</td><td>Organiza elementos comparando valores vizinhos e realizando trocas quando necessário.</td></tr>
+<tr><td>Cálculo de fatorial</td><td>Usa multiplicações sucessivas para calcular o produto dos inteiros positivos até determinado valor.</td></tr>
+<tr><td>Sequência de Fibonacci</td><td>Usa a soma dos dois termos anteriores para determinar o próximo termo.</td></tr>
+<tr><td>Algoritmo de Euclides</td><td>Calcula o máximo divisor comum (MDC) entre dois inteiros por meio de divisões sucessivas.</td></tr>
+</table></div>
+<div class="md"><b>Ligação com a Matemática Discreta.</b> Esses algoritmos demonstram a aplicação prática de conceitos como <b>divisibilidade, sequências, relações, operações aritméticas, lógica e análise de complexidade</b>.</div>
+<p><b>Exemplo extra:</b> o Algoritmo de Euclides, listado acima, ainda não tinha exemplo. Experimente trocar os números:</p>
+<div class="ex"><textarea>def mdc(a, b):
+    while b != 0:
+        a, b = b, a % b   # divisões sucessivas
+    return a
+
+print("MDC(48, 18) =", mdc(48, 18))
+print("MDC(100, 75) =", mdc(100, 75))</textarea></div>
+</div>
+</details>
+<h3>Busca linear</h3>
+<p>Percorre a lista item por item até achar o valor. No pior caso olha todos os elementos.</p>
+<div class="ex"><textarea>def busca_linear(lista, alvo):
+    for i in range(len(lista)):
+        if lista[i] == alvo:
+            return i
+    return -1
+
+dados = [42, 7, 19, 3, 88, 25]
+print(busca_linear(dados, 19))   # 2
+print(busca_linear(dados, 100))  # -1</textarea></div>
+
+<h3>Busca binária</h3>
+<p>Funciona em listas <b>ordenadas</b>: compara com o meio e descarta metade a cada passo. É muito mais rápida (cresce com <code>log n</code>).</p>
+<div class="ex"><textarea>def busca_binaria(lista, alvo):
+    inicio, fim = 0, len(lista) - 1
+    passos = 0
+    while inicio <= fim:
+        passos += 1
+        meio = (inicio + fim) // 2
+        print("passo", passos, "- olhando índice", meio, "valor", lista[meio])
+        if lista[meio] == alvo:
+            return meio
+        elif lista[meio] < alvo:
+            inicio = meio + 1
+        else:
+            fim = meio - 1
+    return -1
+
+dados = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+print("encontrado no índice:", busca_binaria(dados, 23))</textarea></div>
+
+<h3>Ordenação por bolha (Bubble Sort)</h3>
+<p>Compara pares vizinhos e troca se estiverem fora de ordem, repetindo até a lista ficar ordenada. Veja cada rodada:</p>
+<div class="ex"><textarea>def bubble_sort(lista):
+    n = len(lista)
+    for i in range(n - 1):
+        trocou = False
+        for j in range(n - 1 - i):
+            if lista[j] > lista[j + 1]:
+                lista[j], lista[j + 1] = lista[j + 1], lista[j]
+                trocou = True
+        print("rodada", i + 1, ":", lista)
+        if not trocou:
+            break
+    return lista
+
+print(bubble_sort([5, 1, 4, 2, 8]))</textarea></div>
+
+<h3>Fatorial e Fibonacci</h3>
+<div class="ex"><textarea>def fatorial(n):
+    resultado = 1
+    for i in range(2, n + 1):
+        resultado *= i
+    return resultado
+
+def fibonacci(qtd):
+    seq = []
+    a, b = 0, 1
+    for _ in range(qtd):
+        seq.append(a)
+        a, b = b, a + b
+    return seq
+
+print("5! =", fatorial(5))
+print(fibonacci(12))</textarea></div>
+
+<div class="task"><b>Espaço livre:</b> escreva e teste qualquer programa aqui.</div>
+<div class="ex"><textarea># Seu código aqui
+</textarea></div>
+
+<p class="hint">Fim do conteúdo. A teoria vem do material didático “Introdução à Algoritmos”. Este arquivo funciona offline depois de aberto, exceto pelo carregamento do Python, que usa a internet.</p>
+
+<script src="https://cdn.jsdelivr.net/npm/pyodide@0.26.4/pyodide.js"></script>
+<script>
+let pyodide = null;
+let currentOut = null;
+const statusEl = document.getElementById("status");
+
+async function init() {
+  try {
+    pyodide = await loadPyodide();
+    pyodide.setStdout({ batched: s => { if (currentOut) currentOut.textContent += s + "\n"; } });
+    pyodide.setStderr({ batched: s => { if (currentOut) currentOut.textContent += s + "\n"; } });
+    pyodide.setStdin({ stdin: () => { const v = window.prompt("input():"); return v === null ? undefined : v; } });
+    statusEl.textContent = "Python pronto! Pode rodar os exemplos.";
+    statusEl.className = "ok";
+    setTimeout(() => statusEl.style.display = "none", 3000);
+  } catch (e) {
+    statusEl.textContent = "Não foi possível carregar o Python (verifique a internet): " + e;
+  }
+}
+
+async function run(code, out) {
+  out.textContent = "";
+  out.classList.remove("err");
+  if (!pyodide) { out.textContent = "O Python ainda está carregando, aguarde..."; return; }
+  currentOut = out;
+  try {
+    const ns = pyodide.toPy({ __name__: "__main__" });
+    await pyodide.runPythonAsync(code, { globals: ns });
+    ns.destroy();
+    if (!out.textContent) out.textContent = "(programa terminou sem imprimir nada)";
+  } catch (e) {
+    const lines = String(e.message).trim().split("\n");
+    // mostra só a parte útil do traceback (a partir do código do usuário)
+    const idx = lines.findIndex(l => l.includes('File "<exec>"'));
+    out.textContent += (idx >= 0 ? lines.slice(idx).join("\n") : lines.slice(-3).join("\n"));
+    out.classList.add("err");
+  }
+  currentOut = null;
+}
+
+document.querySelectorAll(".ex").forEach(box => {
+  const ta = box.querySelector("textarea");
+  const original = ta.value;
+  ta.rows = Math.max(5, ta.value.split("\n").length + 1);
+  ta.spellcheck = false;
+
+  const btnRun = document.createElement("button");
+  btnRun.textContent = "▶ Executar";
+  const btnReset = document.createElement("button");
+  btnReset.textContent = "↺ Restaurar exemplo";
+  const hint = document.createElement("span");
+  hint.className = "hint";
+  hint.textContent = "Ctrl+Enter para executar";
+  const out = document.createElement("pre");
+  out.className = "out";
+
+  box.append(document.createElement("br"), btnRun, btnReset, hint, out);
+
+  btnRun.onclick = () => run(ta.value, out);
+  btnReset.onclick = () => { ta.value = original; out.textContent = ""; };
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const s = ta.selectionStart;
+      ta.value = ta.value.slice(0, s) + "    " + ta.value.slice(ta.selectionEnd);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+    } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      run(ta.value, out);
+    }
+  });
+});
+
+const btnTeoria = document.getElementById("toggleTeoria");
+btnTeoria.addEventListener("click", () => {
+  const all = document.querySelectorAll("details.teoria");
+  const abrir = ![...all].some(d => d.open);
+  all.forEach(d => d.open = abrir);
+  btnTeoria.textContent = abrir ? "Recolher toda a teoria" : "Expandir toda a teoria";
+});
+
+init();
+</script>
+</body>
+</html>
